@@ -1,9 +1,70 @@
-# octoconv-worker-probe
+# 🐙 OctoConv Probe Worker
 
-Probe worker for OctoConv. One process serves one approved sanitize manifest over Worker Protocol v2.
+Rebuild a supported file and return a JSON report alongside the result. Use the
+report to review what the sanitizer changed.
 
-The process reads `PROBE_PROTOCOL_CORE_URL`, `PROBE_PROTOCOL_CLIENT_CERT`, `PROBE_PROTOCOL_CLIENT_KEY`, `PROBE_PROTOCOL_CLIENT_CA`, `PROBE_PROTOCOL_WORKER_ID`, and `PROBE_PROTOCOL_MANIFEST_PATH`. It refuses to start when `DATABASE_URL` or `REDIS_ADDR` is set. `PROBE_WORKER_CONCURRENCY` must be unset or `1`.
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/readme/hero-mobile.svg">
+    <img src="assets/readme/hero.svg" width="100%"
+         alt="A macro-enabled DOCM document yields a DOCX and a JSON report.">
+  </picture>
+</p>
 
-`schema/manifest-probe-sanitize.json` is capability `octoconv.sanitize.probe` version 1. The client operation is sanitize. The legacy engine is probe. `parameter_schema` is empty. Any parameter key fails before sanitize starts. One source input is accepted. The primary output is the sanitized file. The report output is role `report`, ordinal 1, format `json`. Macro-enabled OOXML is delivered as its macro-free extension. pdf, jpg, and png stay identity pairs.
+[Quick start](#quick-start) · [Formats](#formats-and-options) · [Worker setup](docs/worker.md) · [Manifest](schema/manifest-probe-sanitize.json)
 
-`gs`, `pdfinfo`, `unzip`, and `file` must be on `PATH`. The default attempt budget is 600s (`PROBE_ENGINE_TIMEOUT`). The input ceiling is 50 MiB. The assignment output ceiling is 100 MiB. `PROBE_MAX_PAGES` defaults to 200. Landlock uses the probe ruleset. `PROBE_SANDBOX_DISABLED=true` turns filesystem confinement off. A sandbox setup failure exits 78. The manifest is not approved.
+## Formats and options
+
+| Source | Rebuilt file |
+|---|---|
+| DOCM, XLSM, PPTM | DOCX, XLSX, PPTX respectively |
+| DOCX, XLSX, PPTX | Same extension |
+| PDF, JPG, PNG | Same extension |
+
+The worker accepts one file. Output `primary` is the rebuilt file and
+`report` is the JSON artifact at ordinal 1. The operation accepts no options.
+Review the [sanitization limits](https://github.com/tileforge/octoconv/blob/main/docs/SANITIZE.md)
+before using the result. For a synchronous inspection with no rewrite,
+use the Core API's `POST /v1/inspect` route.
+
+## Quick start
+
+In an [OctoConv Standalone](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md) checkout, add `probe` to
+`COMPOSE_PROFILES` in `deploy/standalone/.env`. Keep any existing profiles.
+Run `docker compose up -d` from `deploy/standalone`. The stack configures
+the worker certificate and manifest. Use a Linux host or VM with Landlock.
+
+Use a test document named `brief.docm`. Choose the corresponding macro-free extension as the target.
+
+From the input directory, submit the job with Bash and curl. Use a client
+key from [Standalone](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md#client-access).
+
+```bash
+API=http://127.0.0.1:8090
+read -rs -p 'OctoConv API key ' OCTOCONV_API_KEY
+printf 'Authorization: ApiKey %s\n' "$OCTOCONV_API_KEY" |
+  curl -fsS "$API/v1/jobs" -H @- \
+  -F operation=sanitize -F target=docx \
+  -F file=@brief.docm
+```
+
+Use the returned `job_id` to [check the job](https://github.com/tileforge/octoconv/blob/main/docs/API.md) with the same key.
+
+**Expected result** — A DOCX file and a JSON report. Once the job is `done`, follow the signed
+download link using your installation's trusted CA.
+
+## Run a worker
+
+[Setup and runtime limits](docs/worker.md) cover local builds, manual mTLS
+configuration and the engine dependencies. For a worker on another machine,
+follow [remote enrollment](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/REMOTE.md) with role `probe`.
+
+## Development
+
+Run from the repository root with Go 1.27.3 or later.
+
+```bash
+go build ./...
+go vet ./...
+go test ./...
+```

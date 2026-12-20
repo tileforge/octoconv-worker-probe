@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">OctoConv Probe Worker</title>
+  <desc id="desc">A macro-enabled DOCM document yields a DOCX and a JSON report.</desc>
+  <rect width="100%" height="100%" rx="24" fill="#101A22"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+  <g transform="translate(54 12)">
+<text x="0" y="52" font-size="22" fill="#79D5BC" font-weight="620" letter-spacing="2">SANITIZE</text>
+    <text x="0" y="133" font-size="64" fill="#F2F5F4" font-weight="700" >Rebuild</text>
+    <text x="0" y="202" font-size="64" fill="#F2F5F4" font-weight="700" >files</text>
+    <text x="0" y="285" font-size="25" fill="#A8B9C4" font-weight="500" >Cleaned file + JSON report</text>
+</g>
+    <path d="M557 48V312" stroke="#324953" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <g transform="translate(591 39)">
+<g transform="translate(34 21)">
+<path d="M0 0H142L176 34V212H0Z" fill="#F2F5F4"/>
+    <path d="M142 0V34H176Z" fill="#79D5BC"/>
+    <rect x="19" y="32" width="90" height="9" rx="3" fill="#458A80"/>
+    <rect x="19" y="65" width="137" height="6" rx="3" fill="#A8B9C4"/>
+    <rect x="19" y="87" width="103" height="6" rx="3" fill="#A8B9C4"/>
+    <rect x="17" y="116" width="142" height="60" rx="8" fill="#213742"/>
+    <text x="88" y="154" font-size="25" fill="#79D5BC" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">VBA</text>
+</g>
+<path d="M259 127H313M297 111L313 127 297 143" stroke="#79D5BC" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<g transform="translate(349 19)">
+<path d="M0 0H142L176 34V212H0Z" fill="#F2F5F4"/>
+    <path d="M142 0V34H176Z" fill="#79D5BC"/>
+    <rect x="19" y="34" width="88" height="10" rx="3" fill="#458A80"/>
+    <rect x="19" y="70" width="137" height="6" rx="3" fill="#A8B9C4"/>
+    <rect x="19" y="95" width="120" height="6" rx="3" fill="#A8B9C4"/>
+    <rect x="19" y="120" width="132" height="6" rx="3" fill="#A8B9C4"/>
+    <rect x="19" y="145" width="75" height="6" rx="3" fill="#A8B9C4"/>
+</g>
+    <rect x="467" y="149" width="98" height="66" rx="10" fill="#458A80"/>
+    <text x="516" y="191" font-size="30" fill="#F2F5F4" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">{ }</text>
+<text x="122" y="270" font-size="23" fill="#A8B9C4" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">DOCM</text>
+    <text x="456" y="270" font-size="23" fill="#79D5BC" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">DOCX + JSON</text>
+</g>
+  </g>
+</svg>
