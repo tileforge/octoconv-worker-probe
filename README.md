@@ -31,7 +31,7 @@ use the Core API's `POST /v1/inspect` route.
 
 In an [OctoConv Standalone](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md) checkout, add `probe` to
 `COMPOSE_PROFILES` in `deploy/standalone/.env`. Keep any existing profiles.
-Run `docker compose up -d` from `deploy/standalone`. The stack configures
+Run `docker compose up -d --build` from `deploy/standalone`. The stack configures
 the worker certificate and manifest. Use a Linux host or VM with Landlock.
 
 Use a test document named `brief.docm`. Choose the corresponding macro-free extension as the target.
