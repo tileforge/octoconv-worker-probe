@@ -50,8 +50,10 @@ printf 'Authorization: ApiKey %s\n' "$OCTOCONV_API_KEY" |
 
 Use the returned `job_id` to [check the job](https://github.com/tileforge/octoconv/blob/main/docs/API.md) with the same key.
 
-**Expected result** — A DOCX file and a JSON report. Once the job is `done`, follow the signed
-download link using your installation's trusted CA.
+Once the job is `done`, download the DOCX from `download_url`.
+For the JSON report, find the entry with `role` set to `report` in
+`outputs` and open its `url`. Both links are signed and expire.
+Verify HTTPS with your installation's trusted CA.
 
 ## Run a worker
 

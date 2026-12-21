@@ -27,13 +27,24 @@ version 1. Core must approve it before the worker can receive jobs.
 
 ## Runtime requirements
 
+If sandbox initialization or the startup check fails, the worker exits
+with status 1. Status 78 belongs to the per-job helper when sandbox setup
+fails before it launches the engine.
+
 `gs`, `pdfinfo`, `unzip`, and `file` must be on `PATH`. The default attempt budget
 is 600s (`PROBE_ENGINE_TIMEOUT`). The input ceiling is 50 MiB. The assignment
 output ceiling is 100 MiB. `PROBE_MAX_PAGES` defaults to 200. Landlock uses the
-probe ruleset. `PROBE_SANDBOX_DISABLED=true` turns filesystem confinement off. A
-sandbox setup failure exits 78.
+probe ruleset. `PROBE_SANDBOX_DISABLED=true` turns filesystem confinement off.
 
 ## Manual configuration
+
+Use direct file access (`WORKER_FILE_ACCESS=direct` on Core). Provide
+signed HTTPS links that work without redirects. File downloads and uploads
+carry no session or attempt token, so a gateway that requires those tokens
+cannot serve this worker.
+
+The worker needs a writable job directory under `TMPDIR` or, by default,
+`/tmp`.
 
 Run the commands below from the `octoconv-worker-probe` root with Go 1.27.3 or later.
 Use one approved worker UUID and one matching manifest per process.
