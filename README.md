@@ -61,6 +61,14 @@ Verify HTTPS with your installation's trusted CA.
 configuration and the engine dependencies. For a worker on another machine,
 follow [remote enrollment](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/REMOTE.md) with role `probe`.
 
+## Optional resource metrics
+
+Set `OCTOCONV_WORKER_METRICS=1` inside a dedicated container with a private
+cgroup v2 namespace to report CPU usage, memory and process uptime to Core.
+100% CPU represents one logical CPU. Set `OCTOCONV_WORKER_VERSION` to an
+optional build identifier. Unsupported counters are omitted. By default
+the worker sends the original protocol v2 heartbeat.
+
 ## Development
 
 From the repository root with [mise](https://mise.jdx.dev/), run
