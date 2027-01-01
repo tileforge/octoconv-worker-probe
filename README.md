@@ -1,7 +1,7 @@
 # 🐙 OctoConv Probe Worker
 
-Rebuild a supported file and return a JSON report alongside the result. Use the
-report to review what the sanitizer changed.
+Remove macros from Office documents, rebuild PDFs or strip image metadata.
+A JSON report lists what Probe removed, which features were lost and what it verified.
 
 <p align="center">
   <picture>
@@ -11,7 +11,71 @@ report to review what the sanitizer changed.
   </picture>
 </p>
 
-[Quick start](#quick-start) · [Formats](#formats-and-options) · [Worker setup](docs/worker.md) · [Manifest](schema/manifest-probe-sanitize.json)
+[Quick start](#quick-start) · [Formats](#formats-and-options) · [Example report](#example-report) ·
+[Worker setup](docs/worker.md) · [Manifest](schema/manifest-probe-sanitize.json)
+
+## Quick start
+
+**Run the worker** on a Linux host or VM with Landlock.
+From the root of a fresh [OctoConv Standalone](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md) checkout, run
+
+```sh
+./octoconv install --profiles probe
+```
+
+For an existing installation, add `probe` to `COMPOSE_PROFILES` in
+`deploy/standalone/.env`. Keep the existing profiles and settings, then run
+`docker compose up -d --build` from `deploy/standalone`.
+
+**Remove macros.** Submit the [test DOCM](internal/convert/testdata/sanitize/macro_enabled.docm)
+to remove its macros and get a DOCX. You can upload the fixture directly
+without opening it in Word.
+
+From the Probe repository root, use Bash, curl and a
+[client key](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md#client-access).
+
+```bash
+API=http://127.0.0.1:8090
+read -rs -p 'OctoConv API key ' OCTOCONV_API_KEY
+printf 'Authorization: ApiKey %s\n' "$OCTOCONV_API_KEY" |
+  curl -q --noproxy 127.0.0.1 -fsS "$API/v1/jobs" -H @- \
+  -F operation=sanitize -F target=docx \
+  -F file=@internal/convert/testdata/sanitize/macro_enabled.docm
+```
+
+Enter the `job_id` from the response to [check the job](https://github.com/tileforge/octoconv/blob/main/docs/API.md).
+
+```bash
+read -r -p 'Job ID ' JOB_ID
+printf 'Authorization: ApiKey %s\n' "$OCTOCONV_API_KEY" |
+  curl -q --noproxy 127.0.0.1 -fsS "$API/v1/jobs/$JOB_ID" -H @-
+```
+
+Repeat the status request while the job is `queued` or `active`. If it
+fails, check `error_code`. When the status is `done`, get the DOCX from
+`download_url`. In `outputs`, follow the `url` of the entry with `role` set
+to `report` for the JSON file. Both links expire.
+Verify signed downloads with the [installation CA](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md#client-access). Send the API key only to Core.
+
+### Example report
+
+This excerpt shows how Probe records the original format and the features
+that the DOCX loses.
+
+```json
+{
+  "format": "docm",
+  "lost_capabilities": [
+    "vba_macro_functionality",
+    "embedded_ole_objects",
+    "document_properties"
+  ]
+}
+```
+
+`removed` lists the classes the sanitizer strips. `verified` lists the checks
+on the output. The report describes the scope of those checks and makes
+no general claim about file safety.
 
 ## Formats and options
 
@@ -21,39 +85,12 @@ report to review what the sanitizer changed.
 | DOCX, XLSX, PPTX | Same extension |
 | PDF, JPG, PNG | Same extension |
 
-The worker accepts one file. Output `primary` is the rebuilt file and
+Submit one file up to 50 MiB. The default PDF limit is 200 pages.
+Output `primary` is the rebuilt file and
 `report` is the JSON artifact at ordinal 1. The operation accepts no options.
 Review the [sanitization limits](https://github.com/tileforge/octoconv/blob/main/docs/SANITIZE.md)
 before using the result. For a synchronous inspection with no rewrite,
 use the Core API's `POST /v1/inspect` route.
-
-## Quick start
-
-In an [OctoConv Standalone](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md) checkout, add `probe` to
-`COMPOSE_PROFILES` in `deploy/standalone/.env`. Keep any existing profiles.
-Run `docker compose up -d --build` from `deploy/standalone`. The stack configures
-the worker certificate and manifest. Use a Linux host or VM with Landlock.
-
-Use a test document named `brief.docm`. Choose the corresponding macro-free extension as the target.
-
-From the input directory, submit the job with Bash and curl. Use a client
-key from [Standalone](https://github.com/tileforge/octoconv/blob/main/deploy/standalone/README.md#client-access).
-
-```bash
-API=http://127.0.0.1:8090
-read -rs -p 'OctoConv API key ' OCTOCONV_API_KEY
-printf 'Authorization: ApiKey %s\n' "$OCTOCONV_API_KEY" |
-  curl -q --noproxy 127.0.0.1 -fsS "$API/v1/jobs" -H @- \
-  -F operation=sanitize -F target=docx \
-  -F file=@brief.docm
-```
-
-Use the returned `job_id` to [check the job](https://github.com/tileforge/octoconv/blob/main/docs/API.md) with the same key.
-
-Once the job is `done`, download the DOCX from `download_url`.
-For the JSON report, find the entry with `role` set to `report` in
-`outputs` and open its `url`. Both links are signed and expire.
-Verify HTTPS with your installation's trusted CA.
 
 ## Run a worker
 
@@ -90,3 +127,7 @@ go build ./...
 go vet ./...
 go test ./...
 ```
+
+## License
+
+This repository does not specify a project license.
